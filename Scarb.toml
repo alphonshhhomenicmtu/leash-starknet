@@ -17,6 +17,8 @@ assert_macros = "2.22.0"
 
 [[target.starknet-contract]]
 sierra = true
+# CASM is needed to declare the class from sdk/scripts/sepolia_demo.ts.
+casm = true
 
 [scripts]
 test = "snforge test"

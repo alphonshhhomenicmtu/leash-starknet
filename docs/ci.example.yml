@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cairo:
+    name: scarb build + snforge test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: software-mansion/setup-scarb@v1
+        with:
+          scarb-version: "2.22.0"
+      - uses: foundry-rs/setup-snfoundry@v4
+        with:
+          starknet-foundry-version: "0.64.1"
+      - run: scarb fmt --check
+      - run: scarb build
+      - run: snforge test
+
+  sdk:
+    name: sdk npm test + dry-run demo
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: sdk/package-lock.json
+      - run: npm ci
+      # Includes the drift check against tests/fixtures/sdk_vector.txt, which the cairo job
+      # replays on-chain in tests/test_sdk_vector.cairo.
+      - run: npm test
+      - run: npm run demo:dry

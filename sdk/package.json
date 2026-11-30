@@ -1,0 +1,29 @@
+{
+  "name": "@leash/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript signer and calldata helpers for Leash session keys on Starknet",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run typecheck && tsx --test test/*.test.ts",
+    "vector": "tsx scripts/write_vector.ts",
+    "demo:dry": "tsx scripts/sepolia_demo.ts --dry-run",
+    "demo:live": "tsx scripts/sepolia_demo.ts --live"
+  },
+  "dependencies": {
+    "starknet": "10.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.0",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

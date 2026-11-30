@@ -3,3 +3,5 @@ target
 snfoundry_trace/
 coverage/
 profile/
+sdk/node_modules/
+sdk/dist/
