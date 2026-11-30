@@ -12,7 +12,7 @@ Leash moves the limit into the account contract. The owner registers a session k
 
 `__validate__` checks all three before the sequencer accepts the transaction. `__execute__` checks them again and records the spend. If the agent's machine is taken over, the attacker inherits a key that can only do what the owner wrote down, until the expiry or a revoke, whichever comes first.
 
-Status: proof of concept. 51 snforge tests and 26 SDK tests pass locally. Not audited. Not yet deployed to Sepolia: the demo script is ready and waits on a funded deployer account.
+Status: proof of concept. 51 snforge tests and 26 SDK tests pass locally; live on Starknet Sepolia (see [Deploying to Sepolia](#deploying-to-sepolia)) with an [interactive browser sandbox](https://alphonshhhomenicmtu.github.io/leash-starknet/) (`connect-src 'none'`, offline mirror of `src/session.cairo`). Not audited.
 
 ## Layout
 
@@ -263,7 +263,18 @@ Two checks run in both directions:
 
 ## Deploying to Sepolia
 
-Status: **not deployed yet.** The script below is ready; it waits on a funded Sepolia deployer account (faucet transaction).
+Status: **live on Starknet Sepolia (`SN_SEPOLIA`)**.
+
+| Artifact | Value |
+|---|---|
+| `LeashAccount` class hash | `0x40f6db03d2818f8192a85fafd5c88d4a54a569b87e333367cedbe70370ead4b` ([declare tx](https://sepolia.voyager.online/tx/0x01e1fce7a92ac11ad2969cdb7a1a2a063f74ed21925747a2f3db84bf5f97c3d9)) |
+| Deployed account instance | `0x70962426453032e42fc738fc198f94bf281fafe68841632af9a5618db72fc55` ([deploy tx](https://sepolia.voyager.online/tx/0x1e7c70b40699e078671870310a4c24acabe73a31f1840b1994c1b660b506234), [fund tx](https://sepolia.voyager.online/tx/0x104c570ec81a8f22c4f8c477ecdc251ec5e440dfb69398a9d23085fd01b2cbf)) |
+| 1. Owner `add_session` (0.01 STRK cap, 2 h) | [0x79fc...9eed](https://sepolia.voyager.online/tx/0x79fc4cbb5b971f228369242094c9725596db080eafb50a93150e78ff64d9eed) |
+| 2. Session within-budget transfer (0.005 STRK) | [0x6a22...0170](https://sepolia.voyager.online/tx/0x6a22a2fc33c2c68a1885a9da8abf5b5c8440a1463b2d1e56800654edbe90170) |
+| 3. Session over-budget transfer (0.005 STRK + 1 wei) | Rejected in `__validate__` with `LEASH: over budget` (never executed) |
+| 4. Owner `revoke_session` | [0x2825...32c5](https://sepolia.voyager.online/tx/0x282535b0e00601f91540c07e1d4f0a4ea6cdec2a6b66e336e4be3f0561732c5) |
+
+Interactive browser sandbox (runs entirely client-side with zero network calls): <https://alphonshhhomenicmtu.github.io/leash-starknet/>.
 
 Nothing secret lives in this repo. `sdk/scripts/sepolia_demo.ts` reads every key from the environment and never prints or writes one.
 

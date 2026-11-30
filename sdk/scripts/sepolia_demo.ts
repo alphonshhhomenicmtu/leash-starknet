@@ -132,7 +132,13 @@ async function live() {
   const budget = BigInt(process.env.LEASH_BUDGET_WEI ?? (ONE_STRK / 100n).toString());
   const fund = BigInt(process.env.LEASH_FUND_WEI ?? (3n * ONE_STRK).toString());
   const recipient = process.env.LEASH_RECIPIENT ?? deployer.address;
-  const wait = (tx: string) => provider.waitForTransaction(tx);
+  const wait = async (tx: string) => {
+    const receipt = await provider.waitForTransaction(tx);
+    if ('execution_status' in receipt && receipt.execution_status === 'REVERTED') {
+      throw new Error(`transaction ${tx} reverted: ${'revert_reason' in receipt ? receipt.revert_reason : 'unknown'}`);
+    }
+    return receipt;
+  };
 
   let leash = process.env.LEASH_ACCOUNT_ADDRESS;
   if (!leash) {
@@ -162,16 +168,16 @@ async function live() {
   const policy = demoPolicy(sessionSigner.publicKey, token, budget, BigInt(block.timestamp));
   const steps = demoSteps(leash, policy, token, recipient, budget);
 
-  const add = await owner.execute(steps.addSession);
+  const add = await owner.execute(steps.addSession, { skipValidate: false });
   await wait(add.transaction_hash);
   console.log(`1 add_session          ${explorer(add.transaction_hash)}`);
 
-  const ok = await session.execute(steps.withinBudget);
+  const ok = await session.execute(steps.withinBudget, { skipValidate: false });
   await wait(ok.transaction_hash);
   console.log(`2 transfer ${steps.within} wei  ${explorer(ok.transaction_hash)}`);
 
   try {
-    const bad = await session.execute(steps.overBudget);
+    const bad = await session.execute(steps.overBudget, { skipValidate: false });
     console.log(`3 over-budget transfer was ACCEPTED (bug): ${explorer(bad.transaction_hash)}`);
     process.exitCode = 1;
   } catch (err) {
@@ -183,7 +189,7 @@ async function live() {
     }
   }
 
-  const revoke = await owner.execute(steps.revoke);
+  const revoke = await owner.execute(steps.revoke, { skipValidate: false });
   await wait(revoke.transaction_hash);
   console.log(`4 revoke_session       ${explorer(revoke.transaction_hash)}`);
 }
